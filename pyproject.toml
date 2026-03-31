@@ -1,0 +1,16 @@
+[project]
+name = "core-shell-sim"
+version = "0.1.0"
+description = "Simulation of CsPbBr3/PbS core/shell semiconductor nanoparticles"
+readme = "README.md"
+requires-python = ">=3.8.18"
+dependencies = [
+    "matplotlib>=3.7.5",
+    "numpy>=1.24.4",
+    "scipy>=1.10.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+]

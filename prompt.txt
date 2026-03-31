@@ -1,0 +1,337 @@
+Prompt to develop a simulation program for CsPbBr3/PbS core/shell nanoparticles
+
+The program must be written in Python and use the following open-source scientific libraries:
+
+numpy
+
+scipy
+
+matplotlib
+
+
+Optionally, the implementation may use or be inspired by the library QMsolve for solving bound-state quantum problems, but the final code must remain self-contained and directly executable in Jupyter Notebook or Google Colab without requiring QMsolve.
+
+The numerical solution of the Hamiltonian must specifically rely on:
+
+scipy.sparse
+
+scipy.sparse.linalg.eigsh
+
+
+for constructing and diagonalizing sparse matrices.
+
+Develop a complete Python program intended for academic research to simulate a semiconductor core/shell nanoparticle composed of:
+
+Core: CsPbBr3
+
+Shell: PbS
+
+
+The radius of the CsPbBr3 core must remain fixed, while the PbS shell thickness must vary automatically within a user-defined range.
+
+The purpose of the program is to study how the following properties change:
+
+1. Electron and hole energy levels
+
+
+2. Conduction and valence band positions
+
+
+3. Radial probability density of the electron and hole
+
+
+4. Spatial localization of carriers between the core and shell
+
+
+5. Effective bandgap of the heterostructure
+
+
+
+
+---
+
+Physical model requirements
+
+The program must solve the Schrödinger equation within the effective mass approximation for a spherically symmetric nanoparticle.
+
+The radial equation must be solved:
+
+For the electron:
+
+
+H_e ψ_e(r) = E_e ψ_e(r)
+
+with:
+
+H_e = -(ħ²/2) d/dr [1/m*_e(r) d/dr] + E_C(r)
+
+For the hole:
+
+
+H_h ψ_h(r) = E_h ψ_h(r)
+
+with:
+
+H_h = -(ħ²/2) d/dr [1/m*_h(r) d/dr] + E_V(r)
+
+Where:
+
+m*_e(r) and m*_h(r) are the region-dependent effective masses
+
+E_C(r) is the radial conduction band profile
+
+E_V(r) is the radial valence band profile
+
+
+The nanoparticle must be modeled using three regions:
+
+1. CsPbBr3 core: 0 ≤ r < R_core
+
+
+2. PbS shell: R_core ≤ r < R_core + t_shell
+
+
+3. Exterior region: r ≥ R_core + t_shell
+
+
+
+The exterior must be modeled as a very high or infinite potential barrier.
+
+
+---
+
+Input parameters
+
+The program must allow easy modification of:
+
+CsPbBr3 core radius
+
+Range of PbS shell thicknesses
+
+Number of radial discretization points
+
+Electron and hole effective masses in CsPbBr3
+
+Electron and hole effective masses in PbS
+
+Conduction band offset between CsPbBr3 and PbS
+
+Valence band offset between CsPbBr3 and PbS
+
+Exterior barrier height
+
+
+Example parameters:
+
+R_core_nm = 5.0
+shell_thicknesses_nm = np.linspace(0.5, 5.0, 20)
+N_points = 1500
+
+m_e_core = 0.12
+m_h_core = 0.18
+m_e_shell = 0.09
+m_h_shell = 0.08
+
+All internal units must be automatically converted to SI units.
+
+
+---
+
+Thickness dependence of PbS
+
+The program must include an empirical or approximate relationship so that the PbS bandgap changes with shell thickness.
+
+Implement a function of the form:
+
+Eg_PbS(t) = Eg_bulk + A / t²
+
+Where:
+
+Eg_bulk is the bulk PbS bandgap
+
+A is an adjustable parameter
+
+t is the shell thickness
+
+
+From this bandgap, the program must automatically update:
+
+The PbS conduction band position
+
+The PbS valence band position
+
+
+Assume a user-configurable partition of the bandgap change between the conduction and valence bands.
+
+
+---
+
+Numerical method
+
+The code must:
+
+Construct a uniform radial mesh
+
+Discretize the Hamiltonian using finite differences
+
+Use sparse matrices
+
+Solve the lowest eigenstates using:
+
+
+scipy.sparse.linalg.eigsh
+
+The program must calculate at least:
+
+The first 5 electron energy levels
+
+The first 5 hole energy levels
+
+
+The program must properly normalize the radial wavefunctions.
+
+
+---
+
+Required outputs
+
+For each shell thickness, the program must generate:
+
+1. Electron energy levels
+
+
+2. Hole energy levels
+
+
+3. Effective bandgap
+
+
+4. Radial wavefunction ψ(r)
+
+
+5. Probability density |ψ(r)|²
+
+
+6. Integrated probability of finding the electron in the PbS shell
+
+
+7. Integrated probability of finding the electron in the CsPbBr3 core
+
+
+
+The probabilities must be calculated through numerical integration:
+
+P_shell = ∫ |ψ(r)|² dr
+P_core = ∫ |ψ(r)|² dr
+
+integrated over the corresponding regions.
+
+
+---
+
+Required plots
+
+The program must automatically generate the following plots:
+
+1. Ground-state electron energy vs shell thickness
+
+
+2. Ground-state hole energy vs shell thickness
+
+
+3. Effective bandgap vs shell thickness
+
+
+4. Electron probability in the shell vs shell thickness
+
+
+5. Electron probability in the core vs shell thickness
+
+
+6. Radial probability density |ψ(r)|² for at least 3 representative thicknesses:
+
+Thin shell
+
+Intermediate shell
+
+Thick shell
+
+
+
+7. Radial band profile:
+
+E_C(r)
+
+E_V(r) together with the calculated energy levels
+
+
+
+
+The plots must include:
+
+Axis labels
+
+Units
+
+Legends
+
+Clear titles
+
+
+
+---
+
+Code organization
+
+The program must be organized into clearly separated functions or classes:
+
+def build_material_profile(...)
+def build_hamiltonian(...)
+def solve_states(...)
+def calculate_probabilities(...)
+def plot_results(...)
+
+The code must be thoroughly commented so that it can be easily understood and modified within a thesis.
+
+
+---
+
+Additional requirements
+
+Use only open-source libraries:
+
+numpy
+
+scipy
+
+matplotlib
+
+
+The code must run directly in Jupyter Notebook or Google Colab
+
+Include an initial section containing all editable parameters
+
+Produce reproducible results
+
+Avoid unnecessary dependencies
+
+Be written with academic clarity
+
+
+
+---
+
+Expected deliverable
+
+Generate:
+
+1. The complete Python code
+
+
+2. A brief explanation of each code block
+
+
+3. Physical interpretation of the results
+
+
+4. A ready-to-run example using reasonable parameters for a CsPbBr3/PbS nanoparticle
