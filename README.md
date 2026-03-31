@@ -49,11 +49,11 @@ docs/                  # Physical interpretation
 
 Key parameters (see `core_shell_sim/parameters.py`):
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `R_CORE_NM` | 5.0 nm | CsPbBr3 core radius |
-| `SHELL_THICKNESSES_NM` | 0.5–5.0 nm (20 pts) | PbS shell thickness range |
-| `N_POINTS` | 1500 | Radial mesh resolution |
-| `M_E_CORE` / `M_H_CORE` | 0.12 / 0.18 m₀ | Effective masses in CsPbBr3 |
-| `M_E_SHELL` / `M_H_SHELL` | 0.09 / 0.08 m₀ | Effective masses in PbS |
-| `NUM_STATES` | 5 | Eigenstates per carrier |
+| Parameter                 | Default             | Description                 |
+|---------------------------|---------------------|-----------------------------|
+| `R_CORE_NM`               | 5.0 nm              | CsPbBr3 core radius         |
+| `SHELL_THICKNESSES_NM`    | 0.5–5.0 nm (20 pts) | PbS shell thickness range   |
+| `N_POINTS`                | 1500                | Radial mesh resolution      |
+| `M_E_CORE` / `M_H_CORE`   | 0.12 / 0.18 m₀      | Effective masses in CsPbBr3 |
+| `M_E_SHELL` / `M_H_SHELL` | 0.09 / 0.08 m₀      | Effective masses in PbS     |
+| `NUM_STATES`              | 5                   | Eigenstates per carrier     |

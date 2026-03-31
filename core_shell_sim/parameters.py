@@ -18,8 +18,8 @@ NM = 1e-9                # Nanometre [m]
 # ---------------------------------------------------------------------------
 # Nanoparticle geometry
 # ---------------------------------------------------------------------------
-R_CORE_NM = 5.0                                  # CsPbBr3 core radius [nm]
-SHELL_THICKNESSES_NM = np.linspace(0.5, 5.0, 20) # PbS shell thicknesses [nm]
+R_CORE_NM = 2.3                                      # CsPbBr3 core radius [nm]
+SHELL_THICKNESSES_NM = np.linspace(0, 1, 2, 3) # PbS shell thicknesses [nm]
 
 # ---------------------------------------------------------------------------
 # Radial mesh
