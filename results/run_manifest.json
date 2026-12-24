@@ -1,0 +1,257 @@
+{
+  "sweep": {
+    "date": "2026-12-24 05:10:35",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
+    "versions": {
+      "python": "3.12.13",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.8"
+    },
+    "seconds": 9.1,
+    "config": {
+      "model": {
+        "cube_edge_nm": 10.0,
+        "core_vb": -5.6,
+        "core_eg": 2.36,
+        "core_me": 0.252,
+        "core_mh": 0.252,
+        "shell_vb": -5.01,
+        "shell_eg": 0.41,
+        "shell_me": 0.12,
+        "shell_mh": 0.11,
+        "two_band": true
+      },
+      "sweep": {
+        "layers": 20,
+        "extra_nm": [
+          6.0
+        ],
+        "mesh_nm": 0.02,
+        "thresholds": [
+          0.5,
+          0.6,
+          0.7
+        ]
+      },
+      "animation": {
+        "seconds_per_state": 1.4,
+        "fps": 10
+      }
+    },
+    "outputs": [
+      "results/convergence.csv",
+      "results/sensitivity_electronic.csv",
+      "results/sweep.csv",
+      "results/sweep.png",
+      "results/transitions.json"
+    ]
+  },
+  "kinetics": {
+    "date": "2026-12-24 05:11:16",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
+    "versions": {
+      "python": "3.12.13",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.8"
+    },
+    "seconds": 41.1,
+    "config": {
+      "synthesis": {
+        "tms2s_uL": 63.0,
+        "pbbr2_g": 0.2338,
+        "cs_oleate_mL": 1.26,
+        "cs2co3_g": 0.411,
+        "stock_mL": 20.0,
+        "final_volume_mL": 22.0,
+        "core_yield": 1.0
+      },
+      "physics": {
+        "surface_energy_J_m2": 0.15,
+        "solubility_mol_L": 1e-08,
+        "monomer_radius_nm": 0.4,
+        "viscosity_A_mPas": 0.00734,
+        "viscosity_B_K": 1859.0,
+        "open_site_fraction": 1.0,
+        "elastic_PbS_GPa": [
+          127.0,
+          29.8,
+          24.8
+        ]
+      },
+      "map": {
+        "temperatures_C": [
+          25,
+          75,
+          120
+        ],
+        "contact_angles_deg": [
+          0,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90,
+          105,
+          120,
+          135,
+          150,
+          165,
+          180
+        ],
+        "supply_rates_per_s": [
+          0.0001,
+          0.00032,
+          0.001,
+          0.0032,
+          0.01,
+          0.032,
+          0.1,
+          0.32,
+          1.0,
+          3.2,
+          10.0,
+          32.0,
+          100.0
+        ]
+      },
+      "sensitivity": {
+        "temperature_C": 120,
+        "contact_angles_deg": [
+          0,
+          15,
+          45,
+          90,
+          135
+        ],
+        "supply_rates_per_s": [
+          0.0001,
+          0.01,
+          1.0,
+          100.0
+        ]
+      }
+    },
+    "outputs": [
+      "results/epitaxy.csv",
+      "results/kinetics_map.csv",
+      "results/kinetics_map.png",
+      "results/kinetics_sensitivity.csv",
+      "results/kinetics_summary.json",
+      "results/kinetics_time_course.png",
+      "results/sulfur_budget.png"
+    ]
+  },
+  "animate mp4": {
+    "date": "2026-12-24 05:13:04",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
+    "versions": {
+      "python": "3.12.13",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.8"
+    },
+    "seconds": 105.9,
+    "config": {
+      "model": {
+        "cube_edge_nm": 10.0,
+        "core_vb": -5.6,
+        "core_eg": 2.36,
+        "core_me": 0.252,
+        "core_mh": 0.252,
+        "shell_vb": -5.01,
+        "shell_eg": 0.41,
+        "shell_me": 0.12,
+        "shell_mh": 0.11,
+        "two_band": true
+      },
+      "sweep": {
+        "layers": 20,
+        "extra_nm": [
+          6.0
+        ],
+        "mesh_nm": 0.02,
+        "thresholds": [
+          0.5,
+          0.6,
+          0.7
+        ]
+      },
+      "animation": {
+        "seconds_per_state": 1.4,
+        "fps": 10
+      }
+    },
+    "outputs": [
+      "results/frames.csv",
+      "results/frames.json",
+      "results/frames/frame_t0.000nm.png",
+      "results/frames/frame_t0.297nm.png",
+      "results/frames/frame_t0.594nm.png",
+      "results/frames/frame_t0.891nm.png",
+      "results/frames/frame_t1.188nm.png",
+      "results/frames/frame_t6.000nm.png",
+      "results/growth_animation.mp4",
+      "results/video_check_mp4.json"
+    ]
+  },
+  "animate gif": {
+    "date": "2026-12-24 05:13:18",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
+    "versions": {
+      "python": "3.12.13",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.8"
+    },
+    "seconds": 11.9,
+    "config": {
+      "model": {
+        "cube_edge_nm": 10.0,
+        "core_vb": -5.6,
+        "core_eg": 2.36,
+        "core_me": 0.252,
+        "core_mh": 0.252,
+        "shell_vb": -5.01,
+        "shell_eg": 0.41,
+        "shell_me": 0.12,
+        "shell_mh": 0.11,
+        "two_band": true
+      },
+      "sweep": {
+        "layers": 20,
+        "extra_nm": [
+          6.0
+        ],
+        "mesh_nm": 0.02,
+        "thresholds": [
+          0.5,
+          0.6,
+          0.7
+        ]
+      },
+      "animation": {
+        "seconds_per_state": 1.4,
+        "fps": 10
+      }
+    },
+    "outputs": [
+      "results/frames.csv",
+      "results/frames.json",
+      "results/frames/frame_t0.000nm.png",
+      "results/frames/frame_t0.297nm.png",
+      "results/frames/frame_t0.594nm.png",
+      "results/frames/frame_t0.891nm.png",
+      "results/frames/frame_t1.188nm.png",
+      "results/frames/frame_t6.000nm.png",
+      "results/growth_animation.gif",
+      "results/video_check_gif.json"
+    ]
+  }
+}

@@ -1,50 +1,32 @@
-# Physical Interpretation of Results
+# Reading the results
 
-## Quantum Confinement in Core/Shell Nanoparticles
+## Electronic states (R = 6.20 nm)
 
-The CsPbBr3/PbS core/shell system confines charge carriers (electrons and holes) within nanoscale regions. The key physics governing the simulation results are:
+| PbS thickness | electron | hole | single-particle gap |
+|---|---|---|---|
+| none | core | core | 2.44 eV |
+| 1 layer (0.30 nm) | core | core | 2.42 eV |
+| 2-3 layers (0.59-0.89 nm) | PbS | core | 2.13-1.77 eV |
+| 4 layers and more | PbS | PbS | 1.47 -> 0.54 eV |
 
-### 1. Energy Levels vs Shell Thickness
+The electron passes 50 % in PbS at 0.56 nm, the hole at 1.06 nm. These two numbers
+depend on the choices below (`results/sensitivity_electronic.csv`):
 
-As the PbS shell thickness increases, the total nanoparticle size grows, reducing quantum confinement. This manifests as:
+| variant | electron (nm) | hole (nm) |
+|---|---|---|
+| base | 0.56 | 1.06 |
+| constant masses | 0.92 | 1.46 |
+| 3 eV ligand wall | 0.36 | 0.68 |
+| CsPbBr3 valence band -5.4 eV | 0.51 | 1.41 |
+| CsPbBr3 valence band -5.8 eV | 0.63 | 0.86 |
+| CsPbBr3 valence band -6.0 eV | 0.73 | 0.73 |
 
-- **Electron ground-state energy decreases** with increasing shell thickness — the particle-in-a-box effect weakens as the confining volume enlarges.
-- **Hole ground-state energy** also shifts, with the magnitude depending on the band alignment and effective masses.
-- The rate of change is strongest for thin shells where the confinement correction (∝ 1/L²) is largest.
+At the recipe's 0.88 nm the variants disagree: separated in three, both carriers in
+PbS in three, both in the core with constant masses
+(`results/kinetics_summary.json`). At -6.0 eV the separated stage disappears. The valence band offset is the number
+worth measuring. All of this happens at one to five layers, where the continuum
+model is weakest.
 
-### 2. Effective Bandgap Tunability
+## Growth
 
-The effective bandgap of the heterostructure (E_electron − E_hole) changes with shell thickness due to two combined effects:
-
-- **Geometric confinement**: larger total size → lower kinetic energy → smaller bandgap contribution from confinement.
-- **Thickness-dependent PbS bandgap**: the empirical model Eg(t) = Eg_bulk + A/t² increases the PbS bandgap for thin shells, modifying the potential landscape.
-
-This dual tunability is a hallmark of core/shell quantum dots and enables bandgap engineering by controlling shell thickness during synthesis.
-
-### 3. Band Alignment: Type-I vs Type-II Character
-
-The relative positions of the conduction and valence bands in CsPbBr3 and PbS determine whether:
-
-- **Type-I**: both electron and hole are confined in the same region (typically the core), leading to strong spatial overlap and efficient radiative recombination.
-- **Type-II**: electron and hole are spatially separated (one in core, one in shell), leading to longer lifetimes and reduced overlap.
-
-The band offsets (DELTA_EC, DELTA_EV) and their interplay with the thickness-dependent PbS bandgap determine the crossover between these regimes.
-
-### 4. Carrier Localisation
-
-The integrated probability densities P_core and P_shell quantify where the carriers reside:
-
-- For the default parameters, the electron ground state is predominantly localised in the **core** (P_core ≈ 0.99), consistent with a Type-I-like alignment where the CsPbBr3 conduction band minimum is lower than that of PbS.
-- The shell probability increases (slowly) with shell thickness as the wavefunction tail extends further into the shell.
-- Adjusting the band offsets can shift the system towards Type-II behaviour, where significant carrier density migrates to the shell.
-
-### 5. Practical Implications
-
-These results are relevant for:
-
-- **Photovoltaics**: tuning absorption onset via bandgap engineering.
-- **LEDs and lasers**: controlling emission wavelength through shell thickness.
-- **Photocatalysis**: engineering charge separation by adjusting Type-I/II character.
-- **Biological imaging**: designing quantum dots with specific emission properties.
-
-The simulation provides a computational framework for predicting these properties before experimental synthesis, guiding rational nanoparticle design.
+See `REPORT_24H.md` (Spanish) and `results/kinetics_map.png`.

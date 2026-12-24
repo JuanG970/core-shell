@@ -1,87 +1,70 @@
-"""
-Physical and numerical parameters for the CsPbBr3/PbS core/shell simulation.
+"""Physical constants, geometry and model parameters.
 
-All user-configurable parameters are defined here as module-level constants.
-Internal computations use SI units; user-facing values are in nm and eV.
+Units everywhere: lengths in nm, energies in eV with the vacuum level at 0,
+masses in units of the free-electron mass. Sources are in data/parameters.csv.
 """
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
 
 import numpy as np
 
-# ---------------------------------------------------------------------------
-# Physical constants (SI)
-# ---------------------------------------------------------------------------
-HBAR = 1.054571817e-34   # Reduced Planck constant [J·s]
-M_E = 9.1093837015e-31   # Free electron mass [kg]
-EV = 1.602176634e-19     # Electron-volt [J]
-NM = 1e-9                # Nanometre [m]
+HB2_2M0 = 0.0380998212          # hbar^2 / (2 m0)    [eV nm^2]
+KB_EV = 8.617333262e-5          # Boltzmann constant [eV/K]
 
-# ---------------------------------------------------------------------------
-# Nanoparticle geometry
-# ---------------------------------------------------------------------------
-R_CORE_NM = 2.3                                      # CsPbBr3 core radius [nm]
-SHELL_THICKNESSES_NM = np.linspace(0, 1, 2, 3) # PbS shell thicknesses [nm]
+CUBE_EDGE = 10.0                # edge of the CsPbBr3 nanocrystal [nm]
+R_CORE = float((3 * CUBE_EDGE**3 / (4 * np.pi)) ** (1 / 3))  # equal-volume sphere
 
-# ---------------------------------------------------------------------------
-# Radial mesh
-# ---------------------------------------------------------------------------
-N_POINTS = 1500  # Number of discretisation points on the radial grid
-
-# ---------------------------------------------------------------------------
-# Effective masses (in units of free-electron mass m₀)
-# ---------------------------------------------------------------------------
-M_E_CORE = 0.12   # Electron effective mass in CsPbBr3
-M_H_CORE = 0.18   # Hole effective mass in CsPbBr3
-M_E_SHELL = 0.09  # Electron effective mass in PbS
-M_H_SHELL = 0.08  # Hole effective mass in PbS
-M_E_EXT = 1.0     # Electron effective mass in exterior (vacuum)
-M_H_EXT = 1.0     # Hole effective mass in exterior (vacuum)
-
-# ---------------------------------------------------------------------------
-# Band structure (eV)
-# ---------------------------------------------------------------------------
-EG_CSPBBR3 = 2.36       # CsPbBr3 bulk bandgap [eV]
-EG_PBS_BULK = 0.41       # PbS bulk bandgap [eV]
-EC_CSPBBR3 = 0.0         # CsPbBr3 conduction band edge (reference) [eV]
-
-# Band offsets — define PbS CB/VB relative to CsPbBr3
-# Positive offset means PbS CB is higher than CsPbBr3 CB
-DELTA_EC = 0.5            # Conduction band offset CsPbBr3 → PbS [eV]
-DELTA_EV = 0.3            # Valence band offset CsPbBr3 → PbS [eV]
-
-# Exterior potential barrier height above band edges
-V_BARRIER = 10.0          # [eV]
-
-# ---------------------------------------------------------------------------
-# Thickness-dependent PbS bandgap model: Eg(t) = Eg_bulk + A / t²
-# ---------------------------------------------------------------------------
-EG_PBS_CONFINEMENT_A = 2.0  # Confinement parameter A [eV·nm²]
-
-# Partition of bandgap change between CB and VB (must sum to 1.0)
-# f_CB: fraction allocated to conduction band shift
-# f_VB: fraction allocated to valence band shift
-F_CB = 0.6
-F_VB = 0.4
-
-# ---------------------------------------------------------------------------
-# Solver settings
-# ---------------------------------------------------------------------------
-NUM_STATES = 5  # Number of lowest eigenstates to compute (electron and hole)
+A_PBS = 0.594                   # PbS rock-salt lattice constant [nm]
+A_CSPBBR3 = 0.587               # pseudo-cubic CsPbBr3 lattice constant [nm]
+MONOLAYER = A_PBS / 2           # one (100) layer of PbS [nm]
 
 
-# ---------------------------------------------------------------------------
-# Convenience helpers
-# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Model:
+    """Smallest model that still matches measured PbS dots.
 
-def nm_to_m(x_nm):
-    """Convert nanometres to metres."""
-    return x_nm * NM
+    Two materials with fixed band edges, a hard wall at the outer surface and a
+    two-band mass. ``two_band=False`` gives constant masses (used to check the
+    solver against exact results); ``barrier`` replaces the hard wall with a
+    finite one (sensitivity only).
+    """
+
+    r_core: float = R_CORE
+    core_vb: float = -5.60
+    core_eg: float = 2.36
+    core_me: float = 0.252
+    core_mh: float = 0.252
+    shell_vb: float = -5.01
+    shell_eg: float = 0.41
+    shell_me: float = 0.12
+    shell_mh: float = 0.11
+    two_band: bool = True
+    barrier: float | None = None    # height above the PbS edges [eV]; None = hard wall
+    barrier_width: float = 1.8      # length of OA / OAm [nm]
+    barrier_mass: float = 1.0
+
+    @property
+    def core_cb(self) -> float:
+        return self.core_vb + self.core_eg
+
+    @property
+    def shell_cb(self) -> float:
+        return self.shell_vb + self.shell_eg
+
+    @property
+    def delta_ec(self) -> float:
+        """Conduction-band offset, PbS minus CsPbBr3."""
+        return self.shell_cb - self.core_cb
+
+    @property
+    def delta_ev(self) -> float:
+        """Valence-band offset, PbS minus CsPbBr3."""
+        return self.shell_vb - self.core_vb
 
 
-def ev_to_j(x_ev):
-    """Convert electron-volts to joules."""
-    return x_ev * EV
-
-
-def j_to_ev(x_j):
-    """Convert joules to electron-volts."""
-    return x_j / EV
+def load_config(path) -> dict:
+    with open(path, "rb") as handle:
+        return tomllib.load(handle)

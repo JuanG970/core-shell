@@ -1,0 +1,56 @@
+variant,contact_angle_deg,rate 0.0001/s,rate 0.01/s,rate 1/s,rate 100/s
+base,0,shell,shell,shell,shell
+base,15,few cores,few cores,shell,shell
+base,45,few cores,few cores,few cores,shell
+base,90,few cores,few cores,mixed,mixed
+base,135,separate particles,separate particles,separate particles,separate particles
+surface energy 0.10 J/m2,0,shell,shell,shell,mixed
+surface energy 0.10 J/m2,15,few cores,few cores,shell,mixed
+surface energy 0.10 J/m2,45,few cores,few cores,islands,mixed
+surface energy 0.10 J/m2,90,separate particles,separate particles,separate particles,mixed
+surface energy 0.10 J/m2,135,separate particles,separate particles,separate particles,separate particles
+surface energy 0.25 J/m2,0,shell,shell,shell,shell
+surface energy 0.25 J/m2,15,few cores,few cores,shell,shell
+surface energy 0.25 J/m2,45,few cores,few cores,few cores,shell
+surface energy 0.25 J/m2,90,few cores,few cores,few cores,few cores
+surface energy 0.25 J/m2,135,separate particles,separate particles,separate particles,separate particles
+solubility / 100,0,shell,shell,shell,mixed
+solubility / 100,15,few cores,shell,shell,mixed
+solubility / 100,45,few cores,few cores,shell,mixed
+solubility / 100,90,mixed,mixed,few cores,mixed
+solubility / 100,135,separate particles,separate particles,separate particles,mixed
+solubility x 100,0,few cores,shell,shell,shell
+solubility x 100,15,few cores,few cores,few cores,shell
+solubility x 100,45,few cores,few cores,few cores,few cores
+solubility x 100,90,few cores,few cores,few cores,few cores
+solubility x 100,135,separate particles,separate particles,separate particles,separate particles
+core yield 30 %,0,shell,shell,shell,shell
+core yield 30 %,15,few cores,few cores,shell,shell
+core yield 30 %,45,few cores,few cores,few cores,shell
+core yield 30 %,90,few cores,few cores,mixed,separate particles
+core yield 30 %,135,separate particles,separate particles,separate particles,separate particles
+10 % of surface sites open,0,shell,shell,shell,shell
+10 % of surface sites open,15,few cores,few cores,shell,shell
+10 % of surface sites open,45,few cores,few cores,few cores,shell
+10 % of surface sites open,90,few cores,mixed,separate particles,separate particles
+10 % of surface sites open,135,separate particles,separate particles,separate particles,separate particles
+no coherent strain penalty,0,shell,shell,shell,shell
+no coherent strain penalty,15,few cores,few cores,shell,shell
+no coherent strain penalty,45,few cores,few cores,few cores,shell
+no coherent strain penalty,90,few cores,few cores,few cores,mixed
+no coherent strain penalty,135,separate particles,separate particles,separate particles,separate particles
+diffusivity x 10,0,shell,shell,shell,shell
+diffusivity x 10,15,few cores,few cores,shell,shell
+diffusivity x 10,45,few cores,few cores,few cores,shell
+diffusivity x 10,90,few cores,few cores,few cores,mixed
+diffusivity x 10,135,separate particles,separate particles,separate particles,separate particles
+free particles may redissolve,0,shell,shell,shell,shell
+free particles may redissolve,15,few cores,few cores,shell,shell
+free particles may redissolve,45,few cores,few cores,few cores,shell
+free particles may redissolve,90,few cores,few cores,mixed,mixed
+free particles may redissolve,135,separate particles,separate particles,separate particles,separate particles
+every surface site can host a nucleus,0,shell,shell,shell,shell
+every surface site can host a nucleus,15,few cores,few cores,shell,shell
+every surface site can host a nucleus,45,few cores,few cores,shell,shell
+every surface site can host a nucleus,90,few cores,few cores,few cores,islands
+every surface site can host a nucleus,135,few cores,few cores,few cores,few cores

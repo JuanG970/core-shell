@@ -1,216 +1,97 @@
-"""
-Plotting routines for the CsPbBr3/PbS core/shell simulation.
+"""Static figures. All use the non-interactive Agg backend."""
 
-Generates all required figures:
-1. Ground-state electron energy vs shell thickness
-2. Ground-state hole energy vs shell thickness
-3. Effective bandgap vs shell thickness
-4. Electron probability in the shell vs shell thickness
-5. Electron probability in the core vs shell thickness
-6. Radial probability density |ψ(r)|² for representative thicknesses
-7. Radial band profile with energy levels
-"""
+import matplotlib
 
-import numpy as np
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import BoundaryNorm, ListedColormap
 
-from .parameters import j_to_ev, NM
+from .kinetics import OUTCOMES
 
-
-def plot_energy_vs_thickness(thicknesses_nm, electron_energies_ev,
-                             hole_energies_ev):
-    """Plots 1 & 2: ground-state electron and hole energy vs shell thickness."""
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-    axes[0].plot(thicknesses_nm, electron_energies_ev, "o-", color="tab:blue")
-    axes[0].set_xlabel("PbS shell thickness (nm)")
-    axes[0].set_ylabel("Ground-state electron energy (eV)")
-    axes[0].set_title("Electron ground-state energy vs shell thickness")
-    axes[0].grid(True, alpha=0.3)
-
-    axes[1].plot(thicknesses_nm, hole_energies_ev, "s-", color="tab:red")
-    axes[1].set_xlabel("PbS shell thickness (nm)")
-    axes[1].set_ylabel("Ground-state hole energy (eV)")
-    axes[1].set_title("Hole ground-state energy vs shell thickness")
-    axes[1].grid(True, alpha=0.3)
-
-    fig.tight_layout()
-    return fig
+ELECTRON, HOLE, OVERLAP = "#0072B2", "#D55E00", "#555555"
+CORE, PBS = "#F0E442", "#8C8C8C"
+OUTCOME_COLOURS = ["#FFFFFF", "#009E73", "#56B4E9", "#CC79A7", "#E69F00", "#D55E00"]
 
 
-def plot_bandgap_vs_thickness(thicknesses_nm, bandgaps_ev):
-    """Plot 3: effective bandgap vs shell thickness."""
-    fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot(thicknesses_nm, bandgaps_ev, "D-", color="tab:green")
-    ax.set_xlabel("PbS shell thickness (nm)")
-    ax.set_ylabel("Effective bandgap (eV)")
-    ax.set_title("Effective bandgap vs shell thickness")
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    return fig
+def save(figure, path):
+    figure.savefig(path, dpi=130, bbox_inches="tight")
+    plt.close(figure)
 
 
-def plot_probability_vs_thickness(thicknesses_nm, P_core, P_shell):
-    """Plots 4 & 5: electron probability in core and shell vs thickness."""
-    fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot(thicknesses_nm, P_shell, "o-", label="P(shell)", color="tab:orange")
-    ax.plot(thicknesses_nm, P_core, "s-", label="P(core)", color="tab:blue")
-    ax.set_xlabel("PbS shell thickness (nm)")
-    ax.set_ylabel("Electron ground-state probability")
-    ax.set_title("Carrier localisation vs shell thickness")
-    ax.legend()
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    return fig
+def sweep_figure(rows, transitions, path):
+    t = [r["t_nm"] for r in rows]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2))
+    left.plot(t, [r["gap_eV"] for r in rows], "o-", color=OVERLAP, ms=4, lw=1)
+    left.set(xlabel="PbS thickness (nm)", ylabel="E_e - E_v,eff (eV)",
+             title="Single-particle gap")
+    for key, colour, label in (("P_e_shell", ELECTRON, "electron in PbS"),
+                               ("P_h_shell", HOLE, "hole in PbS"),
+                               ("overlap", OVERLAP, "e-h overlap")):
+        right.plot(t, [r[key] for r in rows], "o-", color=colour, ms=4, lw=1, label=label)
+    right.axhline(0.5, color="0.7", lw=0.8, ls="--")
+    for carrier, colour in (("electron", ELECTRON), ("hole", HOLE)):
+        where = transitions[carrier]["0.5"]
+        if where is not None:
+            right.axvline(where, color=colour, lw=0.8, ls=":")
+    right.set(xlabel="PbS thickness (nm)", ylabel="probability", ylim=(0, 1.02),
+              title="Localisation (points are solved, lines only join them)")
+    right.legend(frameon=False)
+    save(figure, path)
 
 
-def plot_radial_density(r_grids_nm, wavefunctions_list, thicknesses_nm,
-                        R_core_nm, carrier_label="electron"):
-    """
-    Plot 6: radial probability density |ψ(r)|² for representative thicknesses.
-
-    Parameters
-    ----------
-    r_grids_nm : list of ndarray
-        Radial grids in nm (one per thickness).
-    wavefunctions_list : list of ndarray
-        Ground-state wavefunctions (one per thickness).
-    thicknesses_nm : list/array of float
-        Shell thicknesses (nm) corresponding to each entry.
-    R_core_nm : float
-        Core radius in nm (for vertical line annotation).
-    carrier_label : str
-        'electron' or 'hole' — used in title.
-    """
-    fig, ax = plt.subplots(figsize=(7, 5))
-    for r_nm, psi, t in zip(r_grids_nm, wavefunctions_list, thicknesses_nm):
-        psi2 = psi ** 2
-        ax.plot(r_nm, psi2, label=f"t = {t:.1f} nm")
-
-    ax.axvline(R_core_nm, color="gray", linestyle="--", alpha=0.7,
-               label="Core boundary")
-    ax.set_xlabel("r (nm)")
-    ax.set_ylabel("|ψ(r)|²")
-    ax.set_title(f"Radial probability density — {carrier_label}")
-    ax.legend()
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    return fig
+def kinetics_map(rows, temperatures, angles, rates, path):
+    figure, axes = plt.subplots(1, len(temperatures), figsize=(13, 4.6), sharey=True)
+    colours = ListedColormap(OUTCOME_COLOURS)
+    norm = BoundaryNorm(np.arange(-0.5, len(OUTCOMES)), colours.N)
+    for axis, temperature in zip(np.atleast_1d(axes), temperatures):
+        grid = np.full((len(angles), len(rates)), np.nan)
+        for row in rows:
+            if row["temperature_C"] == temperature:
+                grid[angles.index(row["contact_angle_deg"]),
+                     rates.index(row["supply_rate_per_s"])] = OUTCOMES.index(row["outcome"])
+        image = axis.pcolormesh(np.log10(rates), angles, grid, cmap=colours, norm=norm,
+                                shading="nearest", edgecolors="white", linewidth=0.4)
+        axis.set(title=f"{temperature} °C", xlabel="log10 supply rate (1/s)")
+    np.atleast_1d(axes)[0].set_ylabel("contact angle of PbS on CsPbBr3 (deg)")
+    bar = figure.colorbar(image, ax=axes, ticks=range(len(OUTCOMES)), shrink=0.85)
+    bar.ax.set_yticklabels(OUTCOMES)
+    figure.suptitle("Where the PbS goes (model scenarios, not calibrated)", y=1.02)
+    save(figure, path)
 
 
-def plot_band_profile(r_nm, E_C_ev, E_V_ev, e_levels_ev, h_levels_ev,
-                      R_core_nm, t_shell_nm):
-    """
-    Plot 7: radial band profile E_C(r), E_V(r) with energy levels.
-
-    Parameters
-    ----------
-    r_nm : ndarray
-        Radial grid in nm.
-    E_C_ev, E_V_ev : ndarray
-        Conduction / valence band profiles in eV.
-    e_levels_ev, h_levels_ev : ndarray
-        Electron / hole energy levels in eV.
-    R_core_nm : float
-        Core radius in nm.
-    t_shell_nm : float
-        Shell thickness in nm.
-    """
-    R_total_nm = R_core_nm + t_shell_nm
-    fig, ax = plt.subplots(figsize=(8, 5))
-
-    ax.plot(r_nm, E_C_ev, "b-", linewidth=2, label="E_C(r)")
-    ax.plot(r_nm, E_V_ev, "r-", linewidth=2, label="E_V(r)")
-
-    for i, e in enumerate(e_levels_ev):
-        ax.axhline(e, color="blue", linestyle="--", alpha=0.5,
-                   label=f"e{i}" if i < 3 else None)
-    for i, h in enumerate(h_levels_ev):
-        ax.axhline(h, color="red", linestyle="--", alpha=0.5,
-                   label=f"h{i}" if i < 3 else None)
-
-    ax.axvline(R_core_nm, color="gray", linestyle=":", alpha=0.6)
-    ax.axvline(R_total_nm, color="gray", linestyle=":", alpha=0.6)
-
-    ax.set_xlim(0, R_total_nm * 1.3)
-    ax.set_xlabel("r (nm)")
-    ax.set_ylabel("Energy (eV)")
-    ax.set_title(f"Band profile — t_shell = {t_shell_nm:.1f} nm")
-    ax.legend(loc="upper right", fontsize=8)
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    return fig
+def time_course(cases, path):
+    figure, axes = plt.subplots(len(cases), 2, figsize=(11, 3.2 * len(cases)), squeeze=False)
+    for (label, synthesis, result), (left, right) in zip(cases, axes):
+        solution = result["solution"]
+        time = np.logspace(-6, np.log10(solution.t[-1]), 600)
+        values = solution.sol(time)
+        ln_s = np.log(np.maximum(values[1] * synthesis.sulfur, synthesis.c_eq)
+                      / synthesis.c_eq)
+        left.semilogx(time, ln_s, color=OVERLAP)
+        left.set(xlabel="time (s)", ylabel="ln S", title=f"{label}: supersaturation")
+        for index, colour, name in ((0, "#999999", "precursor left"),
+                                    (4, ELECTRON, "on cores"),
+                                    (2, HOLE, "free particles")):
+            right.semilogx(time, values[index], color=colour, label=name)
+        right.set(xlabel="time (s)", ylabel="fraction of sulfur", ylim=(-0.02, 1.02),
+                  title=f"{label}: {result['outcome']}")
+        right.legend(frameon=False, fontsize=8)
+    figure.tight_layout()
+    save(figure, path)
 
 
-def plot_results(results):
-    """
-    Generate all required plots from accumulated simulation results.
-
-    Parameters
-    ----------
-    results : dict with keys:
-        'thicknesses_nm'    : array of shell thicknesses
-        'e_ground_ev'       : ground-state electron energy per thickness (eV)
-        'h_ground_ev'       : ground-state hole energy per thickness (eV)
-        'bandgaps_ev'       : effective bandgap per thickness (eV)
-        'P_e_core'          : electron ground-state P(core) per thickness
-        'P_e_shell'         : electron ground-state P(shell) per thickness
-        'representative'    : list of dicts for representative thicknesses,
-                              each with 'r_nm', 'psi_e', 'psi_h',
-                              't_nm', 'E_C_ev', 'E_V_ev',
-                              'e_levels_ev', 'h_levels_ev'
-        'R_core_nm'         : core radius in nm
-
-    Returns
-    -------
-    figs : list of matplotlib.figure.Figure
-    """
-    figs = []
-
-    # Plots 1 & 2
-    figs.append(plot_energy_vs_thickness(
-        results["thicknesses_nm"],
-        results["e_ground_ev"],
-        results["h_ground_ev"],
-    ))
-
-    # Plot 3
-    figs.append(plot_bandgap_vs_thickness(
-        results["thicknesses_nm"],
-        results["bandgaps_ev"],
-    ))
-
-    # Plots 4 & 5
-    figs.append(plot_probability_vs_thickness(
-        results["thicknesses_nm"],
-        results["P_e_core"],
-        results["P_e_shell"],
-    ))
-
-    # Plot 6 — radial density for representative thicknesses
-    rep = results["representative"]
-    figs.append(plot_radial_density(
-        [r["r_nm"] for r in rep],
-        [r["psi_e"] for r in rep],
-        [r["t_nm"] for r in rep],
-        results["R_core_nm"],
-        carrier_label="electron",
-    ))
-    figs.append(plot_radial_density(
-        [r["r_nm"] for r in rep],
-        [r["psi_h"] for r in rep],
-        [r["t_nm"] for r in rep],
-        results["R_core_nm"],
-        carrier_label="hole",
-    ))
-
-    # Plot 7 — band profile for the intermediate representative thickness
-    mid = rep[len(rep) // 2]
-    figs.append(plot_band_profile(
-        mid["r_nm"], mid["E_C_ev"], mid["E_V_ev"],
-        mid["e_levels_ev"], mid["h_levels_ev"],
-        results["R_core_nm"], mid["t_nm"],
-    ))
-
-    plt.show()
-    return figs
+def supply_figure(yields, thickness, lead_limit, targets, path):
+    figure, axis = plt.subplots(figsize=(6.4, 4.2))
+    axis.plot(yields, thickness, color=ELECTRON, label="63 µL TMS2S, spread over every core")
+    axis.plot(yields, lead_limit, color=HOLE, ls="--",
+              label="ceiling: all the Pb left after the cores")
+    for value, label in targets:
+        axis.axhline(value, color="0.6", lw=0.8, ls="--")
+        axis.text(yields[-1], value, label, ha="right", va="bottom", fontsize=8)
+    axis.set(xlabel="fraction of Cs that ends up in CsPbBr3 cores",
+             ylabel="shell thickness if all cores are coated (nm)", ylim=(0, 7),
+             title="Sulfur and lead budget (no Pb washed out)")
+    axis.legend(frameon=False, loc="upper right", bbox_to_anchor=(1, 0.8))
+    save(figure, path)

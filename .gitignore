@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Generated videos (rebuild with the animate command)
+results/*.mp4
+results/*.gif

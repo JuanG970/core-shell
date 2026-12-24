@@ -1,69 +1,31 @@
-"""
-Sparse Hamiltonian construction for the radial Schrödinger equation.
-
-The kinetic-energy operator with position-dependent effective mass is
-discretised on a uniform radial grid using second-order finite differences:
-
-    H = -(ħ²/2) d/dr [1/m*(r) d/dr]  +  V(r)
-
-Boundary conditions: ψ(0) = ψ(R_max) = 0  (hard-wall).
-"""
+"""Finite-volume radial Hamiltonian with a position-dependent mass."""
 
 import numpy as np
 from scipy import sparse
 
-from .parameters import HBAR
+from .parameters import HB2_2M0
 
 
-def build_hamiltonian(r_grid, m_eff, V):
+def build_hamiltonian(faces, mass, potential, l=0):
+    """Sparse symmetric form of -(hbar^2/2) r^-2 d/dr (r^2/m d/dr) + U
+    plus the centrifugal term hbar^2 l (l + 1) / (2 m r^2).
+
+    Interfaces obey BenDaniel-Duke matching (psi and psi'/m continuous), psi is
+    regular at r = 0 and vanishes at the outer face. The matrix acts on
+    y = sqrt(weight) * psi, where weight = (r_out^3 - r_in^3) / 3 is the cell
+    volume divided by 4 pi.
+
+    Returns ``(H, weight)``.
     """
-    Construct the sparse Hamiltonian matrix.
-
-    Uses the symmetric discretisation of the variable-mass kinetic operator:
-
-        T_{i} ≈ -(ħ²/2) [  α_{i+½} (ψ_{i+1} - ψ_i)
-                          - α_{i-½} (ψ_i - ψ_{i-1}) ] / dr²
-
-    where α_{i+½} = 1/m*(r_{i+½}) evaluated at the midpoint.
-
-    Parameters
-    ----------
-    r_grid : ndarray, shape (N,)
-        Uniform radial mesh in metres.
-    m_eff : ndarray, shape (N,)
-        Position-dependent effective mass in kg.
-    V : ndarray, shape (N,)
-        Potential energy profile in joules.
-
-    Returns
-    -------
-    H : scipy.sparse.csc_matrix, shape (N, N)
-        Hamiltonian in sparse format, ready for eigsh.
-    """
-    N = len(r_grid)
-    dr = r_grid[1] - r_grid[0]
-
-    # Inverse mass at midpoints: α_{i+½} = 1 / m*(r_{i+½})
-    # Approximate m*(r_{i+½}) ≈ (m*_i + m*_{i+1}) / 2
-    alpha = 2.0 / (m_eff[:-1] + m_eff[1:])  # length N-1
-
-    prefactor = HBAR ** 2 / (2.0 * dr ** 2)
-
-    # Diagonal: T_{ii} = prefactor * (α_{i-½} + α_{i+½})  +  V_i
-    diag = np.zeros(N)
-    diag[1:-1] = prefactor * (alpha[:-1] + alpha[1:]) + V[1:-1]
-    # Boundaries (first and last grid points)
-    diag[0] = prefactor * alpha[0] + V[0]
-    diag[-1] = prefactor * alpha[-1] + V[-1]
-
-    # Off-diagonals: T_{i,i±1} = -prefactor * α_{i±½}
-    off_diag = -prefactor * alpha  # length N-1
-
-    H = sparse.diags(
-        [off_diag, diag, off_diag],
-        offsets=[-1, 0, 1],
-        shape=(N, N),
-        format="csc",
+    width = np.diff(faces)
+    weight = (faces[1:] ** 3 - faces[:-1] ** 3) / 3
+    conductance = np.zeros(faces.size)
+    conductance[1:-1] = faces[1:-1] ** 2 / (
+        mass[:-1] * width[:-1] / 2 + mass[1:] * width[1:] / 2
     )
-
-    return H
+    conductance[-1] = faces[-1] ** 2 / (mass[-1] * width[-1] / 2)
+    diagonal = HB2_2M0 * (conductance[:-1] + conductance[1:]) / weight + potential
+    diagonal += HB2_2M0 * l * (l + 1) * width / (mass * weight)
+    coupling = -HB2_2M0 * conductance[1:-1] / np.sqrt(weight[:-1] * weight[1:])
+    H = sparse.diags([coupling, diagonal, coupling], offsets=[-1, 0, 1], format="csc")
+    return H, weight
