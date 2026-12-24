@@ -13,9 +13,9 @@ escenarios del modelo, no predicciones ni recomendaciones de síntesis. No se us
 2. **Ese espesor cae donde los portadores están separados:** electrón 79 % en PbS,
    hueco 73 % en el núcleo. Depende de la banda de valencia del CsPbBr₃.
 3. **Mojado completo (θ = 0°) da coraza** en las 11 variantes probadas, con
-   suministro de 0.01 a 1 s⁻¹.
+   suministro de 0.01 y de 1 s⁻¹.
 4. **Con θ = 135° se forman partículas de PbS separadas** en 10 de 11 variantes
-   (en ese intervalo).
+   (suministro de 0.0001, 0.01 y 1 s⁻¹).
 5. **Entre 15° y 90° no se puede concluir:** depende de parámetros sin medir.
 
 ## Estados electrónicos (R = 6.20 nm, esfera de igual volumen)
@@ -60,8 +60,9 @@ azufre. Detalle en `docs/model.md`; mapas en `results/kinetics_map.png`.
   los primeros que nuclean consumen el azufre y el resto queda desnudo.
 - **Qué cambia el resultado:** la solubilidad del monómero (×100: pocos núcleos a
   45–90°), la energía superficial (0.10 J/m²: partículas separadas a 90°) y el
-  prefactor de nucleación (si cada sitio superficial puede nuclear, hasta 135° deja
-  de dar partículas separadas). Tabla: `results/kinetics_sensitivity.csv`.
+  prefactor de nucleación (si cada sitio superficial puede nuclear, a 135° ya no
+  salen partículas separadas sino pocos cubos cargados). Tabla:
+  `results/kinetics_sensitivity.csv`.
 - **Temperatura:** los mapas a 25, 75 y 120 °C se parecen, pero la solubilidad se
   dejó constante porque no hay datos. No sirven para elegir temperatura.
 

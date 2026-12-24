@@ -1,0 +1,17 @@
+{
+  "cores_per_m3": 8.799888166664883e+20,
+  "PbS_units_per_m3": 8.176113647227487e+24,
+  "PbS_units_per_core": 9291.15631059911,
+  "thickness_at_full_core_yield_nm": 0.8768767957852466,
+  "layers_at_full_core_yield": 2.9524471238560492,
+  "sulfur_factor_needed_for_6nm": 13.583569031918627,
+  "strain_energy_meV_per_PbS": 6.486140072675255,
+  "kT_room_meV": 25.692579120652997,
+  "state_at_that_thickness": {
+    "state_50": "II (e shell / h core)",
+    "P_e_shell": 0.7945689552231596,
+    "P_h_shell": 0.26999740621262375,
+    "gap_eV": 1.7848514070486123,
+    "overlap": 0.5743860972714027
+  }
+}
