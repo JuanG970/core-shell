@@ -1,114 +1,51 @@
-"""
-Material profile construction for the CsPbBr3/PbS core/shell nanoparticle.
-
-Provides:
-- Eg_PbS(t):  thickness-dependent PbS bandgap (quantum-confinement model).
-- build_material_profile(): returns position-dependent effective masses and
-  band-edge potentials on a radial grid.
-"""
+"""Radial mesh and per-cell material properties."""
 
 import numpy as np
 
-from .parameters import (
-    HBAR, M_E, EV, NM,
-    M_E_CORE, M_H_CORE, M_E_SHELL, M_H_SHELL, M_E_EXT, M_H_EXT,
-    EG_CSPBBR3, EG_PBS_BULK, EC_CSPBBR3,
-    DELTA_EC, DELTA_EV, V_BARRIER,
-    EG_PBS_CONFINEMENT_A, F_CB, F_VB,
-    nm_to_m, ev_to_j,
-)
+CORE, SHELL, EXTERIOR = 0, 1, 2
 
 
-def Eg_PbS(t_nm):
+def build_mesh(model, t, h=0.02):
+    """Cell faces, with one face exactly on every interface, and the region of each cell."""
+    parts = [(model.r_core, CORE)] if model.r_core > 0 else []
+    if t > 0:
+        parts.append((t, SHELL))
+    if model.barrier is not None:
+        parts.append((model.barrier_width, EXTERIOR))
+    faces, region = [0.0], []
+    for length, name in parts:
+        cells = max(int(np.ceil(length / h)), 6)
+        start = faces[-1]
+        faces.extend(start + length * np.arange(1, cells + 1) / cells)
+        region += [name] * cells
+    return np.array(faces), np.array(region)
+
+
+def carrier_profile(model, region, carrier):
+    """Potential, band-edge mass and gap of every cell for carrier 'e' or 'h'.
+
+    Holes are particles in -Ev, so both carriers look for their lowest energy.
+    The gap sets the two-band mass; it is infinite where the mass is constant.
     """
-    Empirical thickness-dependent bandgap of PbS.
-
-    Eg(t) = Eg_bulk + A / t²
-
-    Parameters
-    ----------
-    t_nm : float
-        Shell thickness in nanometres.
-
-    Returns
-    -------
-    float
-        PbS bandgap in eV.
-    """
-    return EG_PBS_BULK + EG_PBS_CONFINEMENT_A / (t_nm ** 2)
-
-
-def build_material_profile(r_grid, R_core, t_shell):
-    """
-    Build position-dependent effective-mass and band-edge arrays.
-
-    Three regions are defined:
-        1. Core  (CsPbBr3):  0  ≤ r < R_core
-        2. Shell (PbS):      R_core ≤ r < R_core + t_shell
-        3. Exterior:         r ≥ R_core + t_shell
-
-    The PbS bandgap is updated according to `Eg_PbS(t_shell)` and the change
-    relative to the bulk value is partitioned between CB and VB using F_CB /
-    F_VB.
-
-    Parameters
-    ----------
-    r_grid : ndarray
-        Radial positions in **metres**.
-    R_core : float
-        Core radius in **metres**.
-    t_shell : float
-        Shell thickness in **metres**.
-
-    Returns
-    -------
-    m_e : ndarray  — electron effective mass at each grid point [kg]
-    m_h : ndarray  — hole effective mass at each grid point [kg]
-    E_C : ndarray  — conduction band profile [J]
-    E_V : ndarray  — valence band profile [J]
-    """
-    N = len(r_grid)
-    R_total = R_core + t_shell
-
-    # --- Thickness-dependent PbS bandgap ---
-    t_shell_nm = t_shell / NM
-    Eg_shell = Eg_PbS(t_shell_nm)  # eV
-    delta_Eg = Eg_shell - EG_PBS_BULK
-    # Shift PbS CB up and VB down relative to bulk offsets
-    EC_shell = EC_CSPBBR3 + DELTA_EC + F_CB * delta_Eg   # eV
-    EV_core = EC_CSPBBR3 - EG_CSPBBR3                     # eV
-    EV_shell = EC_CSPBBR3 + DELTA_EC - Eg_shell + F_CB * delta_Eg  # eV
-    # Equivalently: EV_shell = EC_shell - Eg_shell
-
-    # Exterior barriers
-    EC_ext = max(EC_CSPBBR3, EC_shell) + V_BARRIER  # eV
-    EV_ext = min(EV_core, EV_shell) - V_BARRIER      # eV
-
-    # --- Region masks ---
-    core_mask = r_grid < R_core
-    shell_mask = (r_grid >= R_core) & (r_grid < R_total)
-    ext_mask = r_grid >= R_total
-
-    # --- Effective masses (SI) ---
-    m_e = np.empty(N)
-    m_e[core_mask] = M_E_CORE * M_E
-    m_e[shell_mask] = M_E_SHELL * M_E
-    m_e[ext_mask] = M_E_EXT * M_E
-
-    m_h = np.empty(N)
-    m_h[core_mask] = M_H_CORE * M_E
-    m_h[shell_mask] = M_H_SHELL * M_E
-    m_h[ext_mask] = M_H_EXT * M_E
-
-    # --- Band edges (SI, joules) ---
-    E_C = np.empty(N)
-    E_C[core_mask] = ev_to_j(EC_CSPBBR3)
-    E_C[shell_mask] = ev_to_j(EC_shell)
-    E_C[ext_mask] = ev_to_j(EC_ext)
-
-    E_V = np.empty(N)
-    E_V[core_mask] = ev_to_j(EV_core)
-    E_V[shell_mask] = ev_to_j(EV_shell)
-    E_V[ext_mask] = ev_to_j(EV_ext)
-
-    return m_e, m_h, E_C, E_V
+    if carrier not in ("e", "h"):
+        raise ValueError("carrier must be 'e' or 'h'")
+    electron = carrier == "e"
+    potential = np.empty(region.size)
+    mass = np.empty(region.size)
+    gap = np.full(region.size, np.inf)
+    materials = (
+        (CORE, model.core_cb, model.core_vb, model.core_me, model.core_mh, model.core_eg),
+        (SHELL, model.shell_cb, model.shell_vb, model.shell_me, model.shell_mh, model.shell_eg),
+    )
+    for name, cb, vb, me, mh, eg in materials:
+        cells = region == name
+        potential[cells] = cb if electron else -vb
+        mass[cells] = me if electron else mh
+        if model.two_band:
+            gap[cells] = eg
+    outside = region == EXTERIOR
+    if outside.any():
+        edge = model.shell_cb if electron else -model.shell_vb
+        potential[outside] = edge + model.barrier
+        mass[outside] = model.barrier_mass
+    return potential, mass, gap

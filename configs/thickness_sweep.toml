@@ -1,0 +1,24 @@
+# Electronic model. Lengths in nm, energies in eV against vacuum, masses in m0.
+# Every value and its source is listed in data/parameters.csv.
+
+[model]
+cube_edge_nm = 10.0          # run as the sphere of equal volume, R = 6.20 nm
+core_vb = -5.60
+core_eg = 2.36
+core_me = 0.252
+core_mh = 0.252
+shell_vb = -5.01
+shell_eg = 0.41
+shell_me = 0.12
+shell_mh = 0.11
+two_band = true
+
+[sweep]
+layers = 20                  # whole PbS layers of 0.297 nm
+extra_nm = [6.0]
+mesh_nm = 0.02
+thresholds = [0.5, 0.6, 0.7]
+
+[animation]
+seconds_per_state = 1.4
+fps = 10

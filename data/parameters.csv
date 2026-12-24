@@ -1,0 +1,26 @@
+material,quantity,value,unit,uncertainty,source,status,date
+CsPbBr3,valence band edge vs vacuum,-5.60,eV,"0.2-0.4 between reports",Jagadeeswararao et al. (UPS on nanocrystals) 10.1021/acs.jpclett.1c02915,literature,2026-12-24
+CsPbBr3,band gap,2.36,eV,,value of the original repository,inherited - not re-sourced,2026-12-24
+CsPbBr3,electron mass,0.252,m0,,"reduced mass 0.126 +/- 0.01 (arXiv 1706.04489), split equally",derived,2026-12-24
+CsPbBr3,hole mass,0.252,m0,,"reduced mass 0.126 +/- 0.01 (arXiv 1706.04489), split equally",derived,2026-12-24
+PbS,valence band edge vs vacuum,-5.01,eV,,arXiv 1507.03349 (bulk),literature,2026-12-24
+PbS,band gap,0.41,eV,,arXiv 1507.03349 (bulk),literature,2026-12-24
+PbS,electron mass,0.12,m0,,arXiv 1507.03349,literature,2026-12-24
+PbS,hole mass,0.11,m0,,arXiv 1507.03349,literature,2026-12-24
+CsPbBr3,cube edge,10,nm,"8-14 in TODO.md",TODO.md section B,design choice,2026-12-24
+ligands,OA/OAm length,1.8,nm,,arXiv 1507.03349,literature (used only for the finite wall),2026-12-24
+ligands,finite barrier above PbS edges,3.0,eV,unknown,sensitivity run only,assumed,2026-12-24
+PbS,lattice constant,0.594,nm,,TODO.md section 4,literature via TODO.md,2026-12-24
+CsPbBr3,pseudo-cubic lattice constant,0.587,nm,,TODO.md section 4,literature via TODO.md,2026-12-24
+PbS,elastic C11,127,GPa,,"Bhagavantam and Rao, Nature 168, 42 (1951)",read from a search summary,2026-12-24
+PbS,elastic C12,29.8,GPa,,"Bhagavantam and Rao, Nature 168, 42 (1951)",read from a search summary,2026-12-24
+PbS,elastic C44,24.8,GPa,,"Bhagavantam and Rao, Nature 168, 42 (1951)",read from a search summary,2026-12-24
+PbS / solution,surface energy,0.15,J/m2,"scanned 0.10-0.25",chosen below published vacuum values,assumed,2026-12-24
+PbS,surface energy in vacuum (100),0.37,J/m2,,"arXiv 1310.4242 (calculated by its authors; no DFT run here)",context only,2026-12-24
+PbS monomer,solubility over flat PbS,1e-8,mol/L,"scanned 1e-10 to 1e-6",no data,assumed,2026-12-24
+PbS monomer,hydrodynamic radius,0.4,nm,,no data,assumed,2026-12-24
+PbS on CsPbBr3,contact angle,0-180,deg,unknown,no data,scanned,2026-12-24
+precursor,first-order release rate,1e-4 to 100,1/s,unknown,no data,scanned,2026-12-24
+1-octadecene,viscosity fit eta = A exp(B/T),"A=0.00734 B=1859","mPa s, K",,"two points (2.8 mPa s at 40 C, 1.07 at 100 C) from the CPChem AlphaPlus listing",fit of vendor data read from a search summary,2026-12-24
+TMS2S,density and molar mass,"0.846; 178.44","g/mL; g/mol",,handbook values,not re-checked,2026-12-24
+synthesis,"TMS2S, Cs-oleate, stock and volumes","63 uL; 1.26 mL; 0.411 g in 20 mL; 22 mL",,,TODO.md section 1,reported conditions - not measured concentrations,2026-12-24
