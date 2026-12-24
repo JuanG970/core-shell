@@ -94,9 +94,9 @@ class Frame:
         for energy, colour, label in ((row["E_e_eV"], ELECTRON, "electron level"),
                                       (row["E_v_eff_eV"], HOLE, "hole level")):
             c.hlines(energy, 0, outer, color=colour, lw=2, label=f"{label} {energy:.2f} eV")
-        c.set(xlim=(0, self.limit), ylim=(-6.1, -2.4), xlabel="distance from centre (nm)",
+        c.set(xlim=(0, self.limit), ylim=(-6.4, -2.4), xlabel="distance from centre (nm)",
               ylabel="electron energy vs vacuum (eV)", title="Band edges (black) and levels")
-        c.legend(frameon=False, loc="lower right", fontsize=8)
+        c.legend(frameon=False, loc="lower left", fontsize=8)
 
         for name, series, title_, ylabel in (
                 ("D", (("P_e_shell", ELECTRON, "electron in PbS"),

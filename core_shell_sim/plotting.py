@@ -82,14 +82,16 @@ def time_course(cases, path):
     save(figure, path)
 
 
-def supply_figure(yields, thickness, targets, path):
+def supply_figure(yields, thickness, lead_limit, targets, path):
     figure, axis = plt.subplots(figsize=(6.4, 4.2))
     axis.plot(yields, thickness, color=ELECTRON, label="63 µL TMS2S, spread over every core")
+    axis.plot(yields, lead_limit, color=HOLE, ls="--",
+              label="ceiling: all the Pb left after the cores")
     for value, label in targets:
         axis.axhline(value, color="0.6", lw=0.8, ls="--")
         axis.text(yields[-1], value, label, ha="right", va="bottom", fontsize=8)
     axis.set(xlabel="fraction of Cs that ends up in CsPbBr3 cores",
              ylabel="shell thickness if all cores are coated (nm)", ylim=(0, 7),
-             title="Sulfur budget (assumes Pb is not limiting)")
+             title="Sulfur and lead budget (no Pb washed out)")
     axis.legend(frameon=False, loc="upper right", bbox_to_anchor=(1, 0.8))
     save(figure, path)

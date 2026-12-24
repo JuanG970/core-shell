@@ -3,6 +3,7 @@
 
 [synthesis]                  # recipe in TODO.md section 1
 tms2s_uL = 63.0
+pbbr2_g = 0.2338             # lead not taken by the cores stays available
 cs_oleate_mL = 1.26
 cs2co3_g = 0.411             # in 16 mL ODE + 4 mL OA
 stock_mL = 20.0

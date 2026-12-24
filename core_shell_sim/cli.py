@@ -112,8 +112,9 @@ def convergence_table(model, thresholds_at=(0.0, MONOLAYER, 3 * MONOLAYER, 10 * 
     return rows
 
 
-def electronic_sensitivity(model):
-    variants = [
+def electronic_variants(model):
+    """The base model and the choices its results depend on."""
+    return [
         ("base", model),
         ("constant masses", replace(model, two_band=False)),
         ("3 eV ligand wall instead of hard wall", replace(model, barrier=3.0)),
@@ -122,8 +123,11 @@ def electronic_sensitivity(model):
         ("core valence band -6.0 eV", replace(model, core_vb=-6.0)),
         ("core radius 5 nm (10 nm sphere)", replace(model, r_core=5.0)),
     ]
+
+
+def electronic_sensitivity(model):
     rows = []
-    for name, variant in variants:
+    for name, variant in electronic_variants(model):
         bare = solve_thickness(variant, 0.0)[0]
         thick = solve_thickness(variant, 6.0)[0]
         rows.append({
@@ -212,6 +216,14 @@ def synthesis_from(config):
         "strain_energy": strain,
         "open_fraction": physics["open_site_fraction"],
     }
+
+
+def lead_budget(recipe):
+    """Moles of TMS2S sulfur, PbBr2 lead and Cs in the recipe."""
+    sulfur = recipe["tms2s_uL"] * 1e-3 * 0.846 / 178.44
+    lead = recipe["pbbr2_g"] / 367.01
+    cs = 2 * recipe["cs2co3_g"] / 325.82 * recipe["cs_oleate_mL"] / recipe["stock_mL"]
+    return sulfur, lead, cs
 
 
 def diffusivity(physics, temperature):
@@ -308,30 +320,42 @@ def run_kinetics(config, electronic_config, outdir):
     plotting.time_course(cases, outdir / "kinetics_time_course.png")
 
     radius, v = base["core_radius"], base["v"]
-    per_core = base["sulfur"] / base["cores"] * config["synthesis"]["core_yield"]
+    recipe = config["synthesis"]
+    sulfur, lead, cs = lead_budget(recipe)
+    per_core = base["sulfur"] / base["cores"] * recipe["core_yield"]   # at 100 % yield
+    units_per_mol = per_core / sulfur                                  # per core, at 100 % yield
+    coat = lambda mol, y: 1e9 * nucleation.thickness_if_all_coats(mol * units_per_mol / y, radius, v)
     yields = np.linspace(0.1, 1.0, 46)
-    thickness = [1e9 * nucleation.thickness_if_all_coats(per_core / y, radius, v) for y in yields]
-    plotting.supply_figure(yields, thickness,
-                           [(MONOLAYER, "1 layer"), (10 * MONOLAYER, "10 layers"),
-                            (6.0, "6 nm")], outdir / "sulfur_budget.png")
+    plotting.supply_figure(
+        yields, [coat(sulfur, y) for y in yields], [coat(lead - cs * y, y) for y in yields],
+        [(MONOLAYER, "1 layer"), (10 * MONOLAYER, "10 layers"), (6.0, "6 nm")],
+        outdir / "sulfur_budget.png")
 
     # Sulfur needed for 6 nm, and the electronic state at the recipe's thickness.
     # Fewer cores than the upper bound means a thicker shell from the same sulfur.
     units_6nm = 4 * np.pi * ((radius + 6e-9) ** 3 - radius**3) / (3 * v)
     reachable = 1e9 * nucleation.thickness_if_all_coats(base["sulfur"] / base["cores"], radius, v)
-    state = solve_thickness(model_from(electronic_config), reachable)[0]
-    dmu_room = KB_EV * 298.15
+    needed = units_6nm / (base["sulfur"] / base["cores"])
+    states = []
+    for name, variant in electronic_variants(model_from(electronic_config)):
+        row = solve_thickness(variant, reachable)[0]
+        states.append({"variant": name, **{k: row[k] for k in (
+            "state_50", "P_e_shell", "P_h_shell", "gap_eV", "overlap")}})
     summary = {
         "cores_per_m3": base["cores"],
         "PbS_units_per_m3": base["sulfur"],
         "PbS_units_per_core": base["sulfur"] / base["cores"],
         "thickness_at_full_core_yield_nm": reachable,
         "layers_at_full_core_yield": reachable / MONOLAYER,
-        "sulfur_factor_needed_for_6nm": units_6nm / (base["sulfur"] / base["cores"]),
+        "sulfur_factor_needed_for_6nm": needed,
+        "S_mmol": 1000 * sulfur,
+        "residual_Pb_mmol_after_cores": 1000 * (lead - cs * recipe["core_yield"]),
+        "thickness_if_all_residual_Pb_reacts_nm": coat(lead - cs * recipe["core_yield"],
+                                                       recipe["core_yield"]),
+        "Pb_needed_for_6nm_over_residual": needed * sulfur / (lead - cs * recipe["core_yield"]),
         "strain_energy_meV_per_PbS": 1000 * base["strain_energy"] / JOULE_PER_EV,
-        "kT_room_meV": 1000 * dmu_room,
-        "state_at_that_thickness": {k: state[k] for k in
-                                   ("state_50", "P_e_shell", "P_h_shell", "gap_eV", "overlap")},
+        "kT_room_meV": 1000 * KB_EV * 298.15,
+        "state_at_that_thickness_by_variant": states,
     }
     write_json(outdir / "kinetics_summary.json", summary)
     return [outdir / name for name in (

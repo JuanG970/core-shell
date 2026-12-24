@@ -23,4 +23,4 @@ PbS on CsPbBr3,contact angle,0-180,deg,unknown,no data,scanned,2026-12-24
 precursor,first-order release rate,1e-4 to 100,1/s,unknown,no data,scanned,2026-12-24
 1-octadecene,viscosity fit eta = A exp(B/T),"A=0.00734 B=1859","mPa s, K",,"two points (2.8 mPa s at 40 C, 1.07 at 100 C) from the CPChem AlphaPlus listing",fit of vendor data read from a search summary,2026-12-24
 TMS2S,density and molar mass,"0.846; 178.44","g/mL; g/mol",,handbook values,not re-checked,2026-12-24
-synthesis,"TMS2S, Cs-oleate, stock and volumes","63 uL; 1.26 mL; 0.411 g in 20 mL; 22 mL",,,TODO.md section 1,reported conditions - not measured concentrations,2026-12-24
+synthesis,"PbBr2, TMS2S, Cs-oleate, stock and volumes","0.2338 g; 63 uL; 1.26 mL; 0.411 g in 20 mL; 22 mL",,,TODO.md section 1,reported conditions - not measured concentrations,2026-12-24
