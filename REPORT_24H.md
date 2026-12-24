@@ -101,7 +101,7 @@ azufre. Detalle en `docs/model.md`; mapas en `results/kinetics_map.png`.
 Núcleos críticos de pocas unidades o menos de una (la teoría clásica no aplica ahí),
 mezcla perfecta, una isla recoge todo el flujo de su núcleo, solubilidad,
 energía superficial y radio hidrodinámico supuestos, sin disolución del núcleo ni
-intercambio iónico, sin limitación por Pb, sin distribución de tamaños, sin química
+intercambio iónico, la cinética no limita por Pb, sin distribución de tamaños, sin química
 de ligandos ni defectos.
 
 ## Reproducir
