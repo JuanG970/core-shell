@@ -1,0 +1,97 @@
+# Simulador CsPbBr₃–PbS, versión 1 (24 de diciembre de 2026)
+
+Modelo mínimo, **sin calibrar** contra experimentos de coraza. Todo lo que sigue son
+escenarios del modelo, no predicciones ni recomendaciones de síntesis. No se usó DFT.
+
+## Resultados principales
+
+1. **El azufre de la receta alcanza para una coraza delgada.** Con 63 µL de TMS₂S y
+   1.26 mL de Cs-oleato, si todo el Cs termina en cubos de 10 nm y todo el S cubre
+   esos cubos, el espesor es **0.88 nm (unas 3 capas)**. Para 6 nm se necesita
+   13.6 veces más azufre, o 13.6 veces menos núcleos. Con 30 % de rendimiento de
+   núcleos serían 2.35 nm. Supone que el Pb no limita.
+2. **Ese espesor cae donde los portadores están separados:** electrón 79 % en PbS,
+   hueco 73 % en el núcleo. Depende de la banda de valencia del CsPbBr₃.
+3. **Mojado completo (θ = 0°) da coraza** en las 11 variantes probadas, con
+   suministro de 0.01 a 1 s⁻¹.
+4. **Con θ = 135° se forman partículas de PbS separadas** en 10 de 11 variantes
+   (en ese intervalo).
+5. **Entre 15° y 90° no se puede concluir:** depende de parámetros sin medir.
+
+## Estados electrónicos (R = 6.20 nm, esfera de igual volumen)
+
+| Espesor de PbS | Electrón | Hueco | Gap de partículas independientes |
+|---|---|---|---|
+| 0 | núcleo | núcleo | 2.44 eV |
+| 1 capa (0.30 nm) | núcleo | núcleo | 2.42 eV |
+| 2–3 capas | PbS | núcleo | 2.13 a 1.77 eV |
+| 4 capas o más | PbS | PbS | 1.47 a 0.54 eV |
+
+- Los offsets locales son tipo I con PbS como pozo (ΔEc = −1.36 eV, ΔEv = +0.59 eV).
+  La separación a 2–3 capas la produce el confinamiento, no el alineamiento.
+- El electrón supera 50 % en PbS a 0.56 nm y el hueco a 1.06 nm. Según masas, pared
+  de ligandos y banda de valencia: 0.36–0.92 nm y 0.68–1.46 nm. Con la banda de
+  valencia del CsPbBr₃ en −6.0 eV ambos cruzan a 0.73 nm y la etapa separada
+  desaparece.
+- No incluye excitón: el gap no es el gap óptico.
+- A 1–3 capas un modelo continuo está fuera de su dominio.
+- Video: `results/growth_animation.mp4` (avanza el espesor, no el tiempo).
+
+## Nucleación y crecimiento
+
+Nucleación clásica homogénea y sobre un núcleo esférico (factor de Fletcher),
+penalización por strain coherente, crecimiento limitado por difusión y balance de
+azufre. Detalle en `docs/model.md`; mapas en `results/kinetics_map.png`.
+
+- La difusión vacía la solución en menos de 1 ms, así que **el tiempo de reacción lo
+  fija la liberación del precursor**, que no conocemos. Por eso se barre.
+- Velocidad mínima de suministro que da coraza, a 120 °C:
+
+| θ | resultado |
+|---|---|
+| 0° | coraza a toda velocidad |
+| 15° | coraza desde 0.1 s⁻¹; más lento, pocos núcleos cubiertos |
+| 45° | coraza desde 10 s⁻¹ |
+| 60° | coraza solo a 100 s⁻¹ |
+| 75–90° | pocos núcleos cubiertos (a 90° y rápido, mezcla) |
+| 105° o más | partículas de PbS separadas |
+
+- En ángulos intermedios, **suministrar lento deja pocos núcleos con mucho PbS**:
+  los primeros que nuclean consumen el azufre y el resto queda desnudo.
+- **Qué cambia el resultado:** la solubilidad del monómero (×100: pocos núcleos a
+  45–90°), la energía superficial (0.10 J/m²: partículas separadas a 90°) y el
+  prefactor de nucleación (si cada sitio superficial puede nuclear, hasta 135° deja
+  de dar partículas separadas). Tabla: `results/kinetics_sensitivity.csv`.
+- **Temperatura:** los mapas a 25, 75 y 120 °C se parecen, pero la solubilidad se
+  dejó constante porque no hay datos. No sirven para elegir temperatura.
+
+## Estructura
+
+- Desajuste cubo sobre cubo: +1.19 %.
+- Energía de deformación coherente por unidad de PbS: 6.5, 5.1 y 4.4 meV en (100),
+  (110) y (111), frente a kT = 25.7 meV. Penaliza poco.
+- d(200) = 0.297 nm (PbS) y 0.2935 nm (CsPbBr₃): 1.2 % de diferencia. **El
+  espaciado por sí solo no demuestra epitaxia** en TEM.
+
+## Qué medir para decidir entre escenarios
+
+1. TEM/STEM-EDS a tiempos cortos: coraza, islas, pocos cubos cargados o partículas
+   separadas. Acota θ.
+2. Concentración de núcleos (rendimiento real): fija el espesor alcanzable.
+3. Banda de valencia del CsPbBr₃ (UPS) en las mismas muestras: fija dónde están los
+   portadores.
+4. Velocidad de liberación del azufre: fija la escala de tiempo.
+
+## Límites
+
+Núcleos críticos de pocas unidades (la teoría clásica es dudosa ahí), solubilidad,
+energía superficial y radio hidrodinámico supuestos, sin disolución del núcleo ni
+intercambio iónico, sin limitación por Pb, sin distribución de tamaños, sin química
+de ligandos ni defectos.
+
+## Reproducir
+
+```bash
+uv sync && uv run pytest && uv run python main.py
+uv run python -m core_shell_sim.cli animate --output results/growth_animation.mp4
+```
