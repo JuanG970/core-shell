@@ -1,8 +1,8 @@
 {
   "sweep": {
-    "date": "2026-12-24 04:59:29",
-    "commit": "3f0f9ccf3f45fe7faefa509907869e8fdb9b010e",
-    "uncommitted_changes": false,
+    "date": "2026-12-24 05:10:35",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
     "versions": {
       "python": "3.12.13",
       "numpy": "2.4.4",
@@ -49,19 +49,20 @@
     ]
   },
   "kinetics": {
-    "date": "2026-12-24 05:00:10",
-    "commit": "3f0f9ccf3f45fe7faefa509907869e8fdb9b010e",
-    "uncommitted_changes": false,
+    "date": "2026-12-24 05:11:16",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
     "versions": {
       "python": "3.12.13",
       "numpy": "2.4.4",
       "scipy": "1.17.1",
       "matplotlib": "3.10.8"
     },
-    "seconds": 41.0,
+    "seconds": 41.1,
     "config": {
       "synthesis": {
         "tms2s_uL": 63.0,
+        "pbbr2_g": 0.2338,
         "cs_oleate_mL": 1.26,
         "cs2co3_g": 0.411,
         "stock_mL": 20.0,
@@ -146,16 +147,16 @@
     ]
   },
   "animate mp4": {
-    "date": "2026-12-24 05:01:56",
-    "commit": "3f0f9ccf3f45fe7faefa509907869e8fdb9b010e",
-    "uncommitted_changes": false,
+    "date": "2026-12-24 05:13:04",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
     "versions": {
       "python": "3.12.13",
       "numpy": "2.4.4",
       "scipy": "1.17.1",
       "matplotlib": "3.10.8"
     },
-    "seconds": 103.7,
+    "seconds": 105.9,
     "config": {
       "model": {
         "cube_edge_nm": 10.0,
@@ -200,16 +201,16 @@
     ]
   },
   "animate gif": {
-    "date": "2026-12-24 05:02:10",
-    "commit": "3f0f9ccf3f45fe7faefa509907869e8fdb9b010e",
-    "uncommitted_changes": false,
+    "date": "2026-12-24 05:13:18",
+    "commit": "800fa0581eab91f34a017355f2596085b2c3b2dd",
+    "uncommitted_code_changes": false,
     "versions": {
       "python": "3.12.13",
       "numpy": "2.4.4",
       "scipy": "1.17.1",
       "matplotlib": "3.10.8"
     },
-    "seconds": 11.8,
+    "seconds": 11.9,
     "config": {
       "model": {
         "cube_edge_nm": 10.0,

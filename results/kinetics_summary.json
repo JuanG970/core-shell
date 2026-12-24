@@ -5,13 +5,68 @@
   "thickness_at_full_core_yield_nm": 0.8768767957852466,
   "layers_at_full_core_yield": 2.9524471238560492,
   "sulfur_factor_needed_for_6nm": 13.583569031918627,
+  "S_mmol": 0.2986886348352387,
+  "residual_Pb_mmol_after_cores": 0.47809934336890386,
+  "thickness_if_all_residual_Pb_reacts_nm": 1.313559136345825,
+  "Pb_needed_for_6nm_over_residual": 8.486223096950376,
   "strain_energy_meV_per_PbS": 6.486140072675255,
   "kT_room_meV": 25.692579120652997,
-  "state_at_that_thickness": {
-    "state_50": "II (e shell / h core)",
-    "P_e_shell": 0.7945689552231596,
-    "P_h_shell": 0.26999740621262375,
-    "gap_eV": 1.7848514070486123,
-    "overlap": 0.5743860972714027
-  }
+  "state_at_that_thickness_by_variant": [
+    {
+      "variant": "base",
+      "state_50": "II (e shell / h core)",
+      "P_e_shell": 0.7945689552231596,
+      "P_h_shell": 0.26999740621262375,
+      "gap_eV": 1.7848514070486123,
+      "overlap": 0.5743860972714027
+    },
+    {
+      "variant": "constant masses",
+      "state_50": "I-core",
+      "P_e_shell": 0.40571662124843566,
+      "P_h_shell": 0.009013146737040987,
+      "gap_eV": 2.3234505008897384,
+      "overlap": 0.27450266410389756
+    },
+    {
+      "variant": "3 eV ligand wall instead of hard wall",
+      "state_50": "I-shell",
+      "P_e_shell": 0.8579612271676048,
+      "P_h_shell": 0.6571181048460073,
+      "gap_eV": 1.3954759378980075,
+      "overlap": 0.9030384203085693
+    },
+    {
+      "variant": "core valence band -5.4 eV",
+      "state_50": "II (e shell / h core)",
+      "P_e_shell": 0.8350130490368801,
+      "P_h_shell": 0.04581058048713754,
+      "gap_eV": 1.6577395368702357,
+      "overlap": 0.12972617958819901
+    },
+    {
+      "variant": "core valence band -5.8 eV",
+      "state_50": "I-shell",
+      "P_e_shell": 0.7382461582170299,
+      "P_h_shell": 0.516068976708807,
+      "gap_eV": 1.844963630046697,
+      "overlap": 0.9176260994603473
+    },
+    {
+      "variant": "core valence band -6.0 eV",
+      "state_50": "I-shell",
+      "P_e_shell": 0.6549343856478128,
+      "P_h_shell": 0.6483061181836615,
+      "gap_eV": 1.8624242739586991,
+      "overlap": 0.9999283620991303
+    },
+    {
+      "variant": "core radius 5 nm (10 nm sphere)",
+      "state_50": "II (e shell / h core)",
+      "P_e_shell": 0.793294556538006,
+      "P_h_shell": 0.285827950671316,
+      "gap_eV": 1.784022110747248,
+      "overlap": 0.605215315879614
+    }
+  ]
 }
