@@ -48,7 +48,8 @@ def record_run(outdir, command, config, outputs, seconds):
     manifest[command] = {
         "date": time.strftime("%Y-%m-%d %H:%M:%S"),
         "commit": git("rev-parse", "HEAD"),
-        "uncommitted_changes": bool(git("status", "--porcelain", "--untracked-files=no")),
+        "uncommitted_code_changes": bool(git("status", "--porcelain", "--untracked-files=no",
+                                             "--", ".", ":(exclude)results")),
         "versions": {"python": platform.python_version(), "numpy": np.__version__,
                      "scipy": scipy.__version__, "matplotlib": matplotlib.__version__},
         "seconds": round(seconds, 1),
