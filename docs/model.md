@@ -47,10 +47,21 @@ dmu = kB T ln(c / c_eq).
 - Complete wetting: when the critical cluster is below one monomer, monomers above
   the film's solubility deposit at the diffusion limit 4 pi D R dc.
 - Growth: dR/dt = v D (c - c_R) / R, c_R = c_eq exp((2 gamma v / R + strain)/kT).
+  A core with a single island is given the diffusion flux of the whole core: an
+  upper bound on island growth, which favours "few cores".
+- The flask is perfectly mixed: every core sees the same concentration, however
+  fast the precursor releases.
 - Balance: precursor releases at a first-order rate; first nucleus on a core at
   rate J (dp/dt = J (1 - p)); further nuclei only on bare surface; each population
   described by its mean size. D from Stokes-Einstein in 1-octadecene.
 - Free particles do not redissolve unless `ripening` is switched on.
+
+**What "shell" means in the maps.** At theta = 0 a uniform film is built into the
+model; the result there is only that free particles do not outcompete it. At
+theta > 0 every "shell" cell has a critical cluster below one PbS unit
+(f n* < 1 at the peak supersaturation): monomers deposit with no barrier, which
+is outside classical nucleation theory. The theory speaks where there is a
+barrier: "few cores", "mixed" and "separate particles".
 
 Outcomes: "separate particles" (> 50 % of the PbS free), "mixed" (10-50 %),
 "few cores" (< 90 % of cores have PbS), "islands" (all have PbS, < 90 % of the

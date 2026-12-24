@@ -18,9 +18,12 @@ depend on the choices below (`results/sensitivity_electronic.csv`):
 | constant masses | 0.92 | 1.46 |
 | 3 eV ligand wall | 0.36 | 0.68 |
 | CsPbBr3 valence band -5.4 eV | 0.51 | 1.41 |
+| CsPbBr3 valence band -5.8 eV | 0.63 | 0.86 |
 | CsPbBr3 valence band -6.0 eV | 0.73 | 0.73 |
 
-At -6.0 eV the separated stage disappears. The valence band offset is the number
+At the recipe's 0.88 nm the variants disagree: separated in three, both carriers in
+PbS in three, both in the core with constant masses
+(`results/kinetics_summary.json`). At -6.0 eV the separated stage disappears. The valence band offset is the number
 worth measuring. All of this happens at one to five layers, where the continuum
 model is weakest.
 

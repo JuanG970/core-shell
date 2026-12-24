@@ -5,18 +5,25 @@ escenarios del modelo, no predicciones ni recomendaciones de síntesis. No se us
 
 ## Resultados principales
 
-1. **El azufre de la receta alcanza para una coraza delgada.** Con 63 µL de TMS₂S y
-   1.26 mL de Cs-oleato, si todo el Cs termina en cubos de 10 nm y todo el S cubre
-   esos cubos, el espesor es **0.88 nm (unas 3 capas)**. Para 6 nm se necesita
-   13.6 veces más azufre, o 13.6 veces menos núcleos. Con 30 % de rendimiento de
-   núcleos serían 2.35 nm. Supone que el Pb no limita.
-2. **Ese espesor cae donde los portadores están separados:** electrón 79 % en PbS,
-   hueco 73 % en el núcleo. Depende de la banda de valencia del CsPbBr₃.
-3. **Mojado completo (θ = 0°) da coraza** en las 11 variantes probadas, con
-   suministro de 0.01 y de 1 s⁻¹.
-4. **Con θ = 135° se forman partículas de PbS separadas** en 10 de 11 variantes
+1. **La receta alcanza para una coraza delgada.** Con 63 µL de TMS₂S (0.30 mmol de S)
+   y 1.26 mL de Cs-oleato, si todo el Cs termina en cubos de 10 nm y todo el S los
+   cubre, el espesor es **0.88 nm (unas 3 capas)**. Con 30 % de rendimiento de
+   núcleos serían 2.35 nm.
+2. **Para 6 nm no basta con más azufre: el Pb se acaba antes.** Tras los núcleos
+   quedan unos 0.48 mmol de Pb (si la purificación no lo retiró), que llegan a
+   1.3 nm como máximo. Hacen falta 13.6 veces menos núcleos, o 13.6 veces más S
+   **y** 8.5 veces más Pb.
+3. **A 0.88 nm no se sabe dónde están los portadores.** El electrón está
+   probablemente en PbS (6 de 7 variantes); el hueco queda en el núcleo en tres,
+   en PbS en tres (banda de valencia −5.8 o −6.0 eV, pared de ligandos), y con
+   masas constantes ambos siguen en el núcleo. Además, 3 capas está fuera del
+   dominio del modelo.
+4. **Mojado completo (θ = 0°) da coraza** en las 11 variantes, con suministro de
+   0.01 y de 1 s⁻¹. La coraza uniforme está puesta en el modelo; lo que se comprueba
+   es que las partículas libres no compiten con ella.
+5. **Con θ = 135° se forman partículas de PbS separadas** en 10 de 11 variantes
    (suministro de 0.0001, 0.01 y 1 s⁻¹).
-5. **Entre 15° y 90° no se puede concluir:** depende de parámetros sin medir.
+6. **Entre 15° y 90° no se puede concluir:** depende de parámetros sin medir.
 
 ## Estados electrónicos (R = 6.20 nm, esfera de igual volumen)
 
@@ -45,6 +52,12 @@ azufre. Detalle en `docs/model.md`; mapas en `results/kinetics_map.png`.
 
 - La difusión vacía la solución en menos de 1 ms, así que **el tiempo de reacción lo
   fija la liberación del precursor**, que no conocemos. Por eso se barre.
+- **Toda coraza uniforme del mapa sale sin barrera:** con θ > 0 el núcleo crítico
+  es menor que una unidad de PbS (f·n* < 1), o sea depósito directo de monómero,
+  fuera de la teoría clásica. La teoría aplica donde hay barrera: pocos núcleos
+  cubiertos, mezcla o partículas separadas.
+- Las corazas a 45–60° exigen 10 s⁻¹ o más, probablemente más rápido de lo que un
+  matraz de 22 mL se mezcla; el modelo supone mezcla perfecta.
 - Velocidad mínima de suministro que da coraza, a 120 °C:
 
 | θ | resultado |
@@ -85,7 +98,8 @@ azufre. Detalle en `docs/model.md`; mapas en `results/kinetics_map.png`.
 
 ## Límites
 
-Núcleos críticos de pocas unidades (la teoría clásica es dudosa ahí), solubilidad,
+Núcleos críticos de pocas unidades o menos de una (la teoría clásica no aplica ahí),
+mezcla perfecta, una isla recoge todo el flujo de su núcleo, solubilidad,
 energía superficial y radio hidrodinámico supuestos, sin disolución del núcleo ni
 intercambio iónico, sin limitación por Pb, sin distribución de tamaños, sin química
 de ligandos ni defectos.

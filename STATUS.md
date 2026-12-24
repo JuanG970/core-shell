@@ -10,6 +10,11 @@ growth kinetics, no DFT.
 | nucleation and growth | done | 507 scenarios and 11 sensitivity variants; sulfur balance exact to 1e-6 |
 | report | done | `REPORT_24H.md` |
 
+## Changes to be aware of
+
+- Python 3.11 or newer is now required (was 3.8); `uv.lock` was re-resolved.
+- The 21 original tests asserted the old model and were replaced.
+
 ## Left out from TODO.md
 
 - Excitons, offset modes M1/M2, shape and electrostatics (section 3 beyond the sweep).
